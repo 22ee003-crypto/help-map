@@ -2,35 +2,64 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Help Map</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <!-- Leaflet CSS -->
+  <!-- SEO -->
+  <title>HelpMap Vadodara - Help Needy People Near You</title>
+  <meta name="description" content="HelpMap Vadodara helps people find and support homeless and needy individuals by sharing real-time locations for food, clothes, and aid.">
+  <meta name="keywords" content="help homeless Vadodara, help needy people India, charity map, help map needy">
+
+  <!-- Leaflet -->
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
 
   <style>
     body { margin:0; font-family: Arial; }
-    #map { height: 100vh; }
+    #map { height: 90vh; }
+
+    .header {
+      padding: 10px;
+      text-align: center;
+      background: #2c3e50;
+      color: white;
+    }
 
     .form-box {
       position: absolute;
-      top: 10px;
+      top: 120px;
       left: 10px;
       background: white;
       padding: 10px;
       border-radius: 10px;
       box-shadow: 0 0 10px rgba(0,0,0,0.2);
       z-index: 1000;
+      width: 200px;
     }
 
     select, button {
       margin-top: 5px;
       width: 100%;
-      padding: 5px;
+      padding: 6px;
+      border-radius: 5px;
+      border: 1px solid #ccc;
+    }
+
+    button {
+      background: #27ae60;
+      color: white;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #219150;
     }
   </style>
 </head>
 <body>
+
+<div class="header">
+  <h1>HelpMap Vadodara</h1>
+  <p>Find and help homeless & needy people by sharing locations for food, clothes, and support.</p>
+</div>
 
 <div class="form-box">
   <b>Add Help Location</b><br>
@@ -44,7 +73,6 @@
 
 <div id="map"></div>
 
-<!-- Leaflet JS -->
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
 <script>
@@ -80,9 +108,7 @@
     locations = locations.filter(loc => now - loc.time < 24*60*60*1000);
     localStorage.setItem('locations', JSON.stringify(locations));
 
-    locations.forEach(loc => {
-      addMarker(loc);
-    });
+    locations.forEach(loc => addMarker(loc));
   }
 
   function addMarker(loc) {
