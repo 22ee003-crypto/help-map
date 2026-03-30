@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Help Map</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+
+  <style>
+    body { margin:0; font-family: Arial; }
+    #map { height: 100vh; }
+
+    .form-box {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: white;
+      padding: 10px;
+      border-radius: 10px;
+      box-shadow: 0 0 10px rgba(0,0,0,0.2);
+      z-index: 1000;
+    }
+
+    select, button {
+      margin-top: 5px;
+      width: 100%;
+      padding: 5px;
+    }
+  </style>
+</head>
+<body>
+
+<div class="form-box">
+  <b>Add Help Location</b><br>
+  <select id="type">
+    <option value="Food">🍱 Food</option>
+    <option value="Clothes">👕 Clothes</option>
+    <option value="Medical">🏥 Medical</option>
+  </select>
+  <button onclick="enableAddMode()">Add Location</button>
+</div>
+
+<div id="map"></div>
+
+<!-- Leaflet JS -->
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+  const map = L.map('map').setView([22.3072, 73.1812], 13); // Vadodara
+
+  L.tileLayer('https://{s}.tile.openstreetmap.fr/osmfr/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+  }).addTo(map);
+
+  let addMode = false;
+
+  function enableAddMode() {
+    addMode = true;
+    alert("Click on map to add location");
+  }
+
+  function getColor(type) {
+    if(type === 'Food') return 'green';
+    if(type === 'Clothes') return 'blue';
+    if(type === 'Medical') return 'red';
+  }
+
+  function saveLocation(data) {
+    let locations = JSON.parse(localStorage.getItem('locations') || '[]');
+    locations.push(data);
+    localStorage.setItem('locations', JSON.stringify(locations));
+  }
+
+  function loadLocations() {
+    let locations = JSON.parse(localStorage.getItem('locations') || '[]');
+    const now = Date.now();
+
+    locations = locations.filter(loc => now - loc.time < 24*60*60*1000);
+    localStorage.setItem('locations', JSON.stringify(locations));
+
+    locations.forEach(loc => {
+      addMarker(loc);
+    });
+  }
+
+  function addMarker(loc) {
+    const marker = L.circleMarker([loc.lat, loc.lng], {
+      color: getColor(loc.type),
+      radius: 8
+    }).addTo(map);
+
+    marker.bindPopup(`
+      <b>${loc.type} needed</b><br>
+      <button onclick="markDone(${loc.id})">Mark Helped</button>
+    `);
+  }
+
+  function markDone(id) {
+    let locations = JSON.parse(localStorage.getItem('locations') || '[]');
+    locations = locations.filter(loc => loc.id !== id);
+    localStorage.setItem('locations', JSON.stringify(locations));
+    location.reload();
+  }
+
+  map.on('click', function(e) {
+    if(!addMode) return;
+
+    const type = document.getElementById('type').value;
+
+    const data = {
+      id: Date.now(),
+      lat: e.latlng.lat,
+      lng: e.latlng.lng,
+      type: type,
+      time: Date.now()
+    };
+
+    saveLocation(data);
+    addMarker(data);
+
+    addMode = false;
+  });
+
+  loadLocations();
+</script>
+
+</body>
+</html>
